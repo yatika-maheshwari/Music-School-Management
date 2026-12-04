@@ -1,16 +1,9 @@
-// Serenova: one script for the Home, Register and Login pages
-
-// ===== COMMON (all pages) =====
-
-// Who is logged in? (null if nobody)
 const currentUser = JSON.parse(localStorage.getItem("currentUser") || sessionStorage.getItem("currentUser"));
 
-// These are null if the page does not have that form
 const registerForm = document.querySelector("#registerForm");
 const loginForm = document.querySelector("#loginForm");
 const searchForm = document.querySelector("#searchForm");
 
-// Show a message below a form
 function showMessage(text, color) {
     const message = document.querySelector("#message");
     if (!message) {
@@ -21,17 +14,14 @@ function showMessage(text, color) {
     message.style.color = color;
 }
 
-// Account button in the nav bar
 if (currentUser) {
     const nav = document.querySelector("nav");
     nav.querySelector('a[href="login.html"]').style.display = "none"; // hide Login
 
-    // Button showing the name and role
     const button = document.createElement("button");
     button.className = "account-btn";
     button.textContent = `👤 ${currentUser.name} (${currentUser.role})`;
 
-    // Details box, hidden at first
     const box = document.createElement("div");
     box.className = "account-box";
     box.hidden = true;
@@ -45,12 +35,10 @@ if (currentUser) {
     box.append(details, logout);
     nav.append(button, box);
 
-    // Click the name to open or close the box
     button.addEventListener("click", () => {
         box.hidden = !box.hidden;
     });
 
-    // Logout: forget the user and reload
     logout.addEventListener("click", () => {
         localStorage.removeItem("currentUser");
         sessionStorage.removeItem("currentUser");
@@ -58,9 +46,8 @@ if (currentUser) {
     });
 }
 
-// ===== HOME PAGE =====
+//HOME PAGE
 if (searchForm) {
-    // If logged in, greet the user
     if (currentUser) {
         const hour = new Date().getHours();
         const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
@@ -70,7 +57,6 @@ if (searchForm) {
         message.style.color = "#f0eafb";
         document.querySelector(".hero").prepend(message);
 
-        // Hide the Login and Register buttons
         document.querySelectorAll(".hero .btn").forEach((btn) => (btn.style.display = "none"));
     }
 
@@ -100,7 +86,7 @@ if (searchForm) {
     });
 }
 
-// ===== REGISTER PAGE =====
+//REGISTER PAGE
 if (registerForm) {
     registerForm.addEventListener("submit", (event) => {
         event.preventDefault(); // Stop default GET form submission
@@ -111,7 +97,6 @@ if (registerForm) {
         const confirmPassword = registerForm.elements["confirm_password"].value;
         const role = registerForm.elements["role"].value;
 
-        // Validation using regular expressions
         if (!/^[A-Za-z ]{3,}$/.test(name)) {
             return showMessage("Name needs at least 3 letters (letters and spaces only).", "red");
         }
@@ -128,15 +113,12 @@ if (registerForm) {
             return showMessage("Please select a role.", "red");
         }
 
-        // Get saved users (empty array the first time)
         const users = JSON.parse(localStorage.getItem("users")) || [];
 
-        // Is this email already used?
         if (users.some((u) => u.email === email)) {
             return showMessage("This email is already registered.", "red");
         }
 
-        // Save the new user
         users.push({ name, email, password, role });
         localStorage.setItem("users", JSON.stringify(users));
 
@@ -146,9 +128,8 @@ if (registerForm) {
     });
 }
 
-// ===== LOGIN PAGE =====
+//LOGIN PAGE 
 if (loginForm) {
-    // Demo admin account (admins cannot register)
     const admin = {
         name: "Admin",
         email: "admin@serenova.com",
@@ -163,10 +144,8 @@ if (loginForm) {
         const password = loginForm.elements["password"].value;
         const role = loginForm.elements["role"].value;
 
-        // Admin + registered users
         const users = [admin, ...(JSON.parse(localStorage.getItem("users")) || [])];
 
-        // find() returns the matching user, or undefined
         const user = users.find(
             (u) => u.email === email && u.password === password && u.role === role
         );
@@ -175,7 +154,6 @@ if (loginForm) {
             return showMessage("Wrong email, password or role.", "red");
         }
 
-        // Remember me: localStorage stays, sessionStorage ends with the tab
         localStorage.removeItem("currentUser");
         sessionStorage.removeItem("currentUser");
 
@@ -189,7 +167,6 @@ if (loginForm) {
         setTimeout(() => (location.href = "index.html"), 1000);
     });
 
-    // Google / Apple buttons and "Forgot password?" are not real yet
     document.querySelectorAll(".social button, .remember a").forEach((item) => {
         item.addEventListener("click", (event) => {
             event.preventDefault();
