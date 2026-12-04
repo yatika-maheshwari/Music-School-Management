@@ -2,7 +2,6 @@ const currentUser = JSON.parse(localStorage.getItem("currentUser") || sessionSto
 
 const registerForm = document.querySelector("#registerForm");
 const loginForm = document.querySelector("#loginForm");
-const searchForm = document.querySelector("#searchForm");
 
 function showMessage(text, color) {
     const message = document.querySelector("#message");
@@ -43,46 +42,6 @@ if (currentUser) {
         localStorage.removeItem("currentUser");
         sessionStorage.removeItem("currentUser");
         location.reload();
-    });
-}
-
-//HOME PAGE
-if (searchForm) {
-    if (currentUser) {
-        const hour = new Date().getHours();
-        const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-
-        const message = document.createElement("h3");
-        message.textContent = `${greeting}, ${currentUser.name}`;
-        message.style.color = "#f0eafb";
-        document.querySelector(".hero").prepend(message);
-
-        document.querySelectorAll(".hero .btn").forEach((btn) => (btn.style.display = "none"));
-    }
-
-    // Course search
-    const searchInput = document.querySelector("#search");
-    const cards = document.querySelectorAll(".card");
-    const noResults = document.querySelector("#noResults");
-
-    function filterCourses() {
-        const text = searchInput.value.trim().toLowerCase();
-        let found = 0;
-
-        cards.forEach((card) => {
-            const match = card.textContent.toLowerCase().includes(text);
-            card.style.display = match ? "" : "none";
-            if (match) found++;
-        });
-
-        noResults.textContent = found ? "" : "No course found. Try another word.";
-    }
-
-    searchInput.addEventListener("input", filterCourses); // runs while typing
-
-    document.querySelector("#searchForm").addEventListener("submit", (event) => {
-        event.preventDefault(); // stay on this page
-        filterCourses();
     });
 }
 
